@@ -21,6 +21,7 @@ export function Ajustes({ catalogo, aoAtualizar }: { catalogo: Catalogo; aoAtual
         Conta: <strong>{catalogo.conta.nome}</strong> · Seu papel: <strong>{PAPEIS[catalogo.papel]}</strong>
       </p>
       <Fila />
+      <TrocarSenha />
       {coordenacao && (
         <>
           <Pix catalogo={catalogo} aoAtualizar={aoAtualizar} />
@@ -197,6 +198,42 @@ function Equipe() {
         ))}
       </ul>
       {msg && <p className="aviso erro">{msg}</p>}
+    </div>
+  )
+}
+
+function TrocarSenha() {
+  const [senha, setSenha] = useState('')
+  const [repetir, setRepetir] = useState('')
+  const [msg, setMsg] = useState<{ texto: string; ok: boolean } | null>(null)
+
+  async function salvar() {
+    if (senha.length < 8) return setMsg({ texto: 'A senha precisa ter pelo menos 8 caracteres.', ok: false })
+    if (senha !== repetir) return setMsg({ texto: 'As duas senhas não são iguais.', ok: false })
+    const { error } = await supabase.auth.updateUser({ password: senha })
+    if (error) setMsg({ texto: error.message, ok: false })
+    else {
+      setSenha('')
+      setRepetir('')
+      setMsg({ texto: 'Senha trocada.', ok: true })
+    }
+  }
+
+  return (
+    <div className="bloco">
+      <h3>Trocar minha senha</h3>
+      <label className="campo">
+        Nova senha
+        <input type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+      </label>
+      <label className="campo">
+        Repita a nova senha
+        <input type="password" autoComplete="new-password" value={repetir} onChange={(e) => setRepetir(e.target.value)} />
+      </label>
+      <button type="button" className="secundario" onClick={() => void salvar()}>
+        Salvar nova senha
+      </button>
+      {msg && <p className={`aviso ${msg.ok ? 'ok' : 'erro'}`}>{msg.texto}</p>}
     </div>
   )
 }
