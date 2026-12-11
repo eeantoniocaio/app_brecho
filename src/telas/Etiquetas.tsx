@@ -13,6 +13,12 @@ export function Etiquetas({ catalogo }: { catalogo: Catalogo }) {
   const [valor, setValor] = useState(catalogo.faixas[0] ?? 0)
   const [quantidade, setQuantidade] = useState(POR_FOLHA)
   const [pular, setPular] = useState(0)
+  const [nome, setNome] = useState(() => localStorage.getItem('brecho.nomeEtiqueta') ?? catalogo.conta.nome)
+
+  function mudarNome(valor: string) {
+    setNome(valor)
+    localStorage.setItem('brecho.nomeEtiqueta', valor)
+  }
 
   const categoria = ativas.find((c) => c.id === categoriaId)
   const codigo = categoria ? montarCodigo(catalogo.conta.slug, categoria.codigo, valor) : ''
@@ -28,6 +34,10 @@ export function Etiquetas({ catalogo }: { catalogo: Catalogo }) {
           Escolha a categoria e o valor e imprima em folha A4 adesiva de 65 etiquetas (38,1 x 21,2 mm). Na janela de
           impressão, use escala 100% e margens "Nenhuma".
         </p>
+        <label className="campo">
+          Nome na etiqueta (ex.: nome da escola ou da associação)
+          <input value={nome} maxLength={30} onChange={(e) => mudarNome(e.target.value)} placeholder="Ex.: E.E. Antônio Caio" />
+        </label>
         <label className="campo">
           Categoria
           <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
@@ -68,6 +78,7 @@ export function Etiquetas({ catalogo }: { catalogo: Catalogo }) {
             <div key={i} className="etiqueta">
               {qr && <img src={qr} alt="" className="etiqueta-qr" />}
               <div className="etiqueta-texto">
+                {nome.trim() && <span className="etiqueta-nome">{nome.trim()}</span>}
                 <span className="etiqueta-cat">{categoria.nome}</span>
                 <span className="etiqueta-valor">{reaisCurto(valor)}</span>
               </div>
