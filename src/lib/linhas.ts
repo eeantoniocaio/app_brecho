@@ -25,6 +25,9 @@ export const pecas = (linhas: Linha[]) => linhas.reduce((s, l) => s + l.quantida
 export const paraEnvio = (linhas: Linha[]): ItemEnvio[] =>
   linhas.map((l) => ({ categoria_id: l.categoria.id, valor_centavos: l.valor, quantidade: l.quantidade, manual: l.manual }))
 
+// Nomes das contas para as mensagens de erro (o caixa não enxerga os dados das outras contas).
+const NOMES_CONTAS: Record<string, string> = { escola: 'Antonio Caio', mmp: 'MMP' }
+
 export type Leitura =
   | { ok: true; categoria: Categoria; valor: number }
   | { ok: false; mensagem: string }
@@ -34,7 +37,10 @@ export function interpretar(texto: string, catalogo: Catalogo): Leitura {
   const c = lerCodigo(texto)
   if (!c) return { ok: false, mensagem: 'Este QR Code não é uma etiqueta do brechó.' }
   if (c.conta !== catalogo.conta.slug)
-    return { ok: false, mensagem: `Produto de outra conta (${c.conta}). Ele deve ser pago no caixa dessa conta.` }
+    return {
+      ok: false,
+      mensagem: `Esta peça é de ${NOMES_CONTAS[c.conta] ?? c.conta}, não de ${catalogo.conta.nome}. Ela não pode ser vendida neste caixa.`,
+    }
   const categoria = catalogo.categorias.find((k) => k.codigo === c.categoria)
   if (!categoria) return { ok: false, mensagem: `Categoria ${c.categoria} não cadastrada.` }
   return { ok: true, categoria, valor: c.valorCentavos }
