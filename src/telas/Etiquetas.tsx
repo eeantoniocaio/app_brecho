@@ -7,13 +7,19 @@ import { reaisCurto } from '../lib/formato'
 // Folha A4 com 65 etiquetas de 38,1 x 21,2 mm (5 colunas x 13 linhas), padrão comum de papelaria.
 const POR_FOLHA = 65
 
+// Nomes que podem sair impressos na etiqueta.
+const NOMES = ['Antônio Caio', 'MMP']
+
 export function Etiquetas({ catalogo }: { catalogo: Catalogo }) {
   const ativas = catalogo.categorias.filter((c) => c.ativa)
   const [categoriaId, setCategoriaId] = useState(ativas[0]?.id ?? '')
   const [valor, setValor] = useState(catalogo.faixas[0] ?? 0)
   const [quantidade, setQuantidade] = useState(POR_FOLHA)
   const [pular, setPular] = useState(0)
-  const [nome, setNome] = useState(() => localStorage.getItem('brecho.nomeEtiqueta') ?? catalogo.conta.nome)
+  const [nome, setNome] = useState(() => {
+    const salvo = localStorage.getItem('brecho.nomeEtiqueta')
+    return salvo && NOMES.includes(salvo) ? salvo : NOMES[0]
+  })
 
   function mudarNome(valor: string) {
     setNome(valor)
@@ -35,8 +41,14 @@ export function Etiquetas({ catalogo }: { catalogo: Catalogo }) {
           impressão, use escala 100% e margens "Nenhuma".
         </p>
         <label className="campo">
-          Nome na etiqueta (ex.: nome da escola ou da associação)
-          <input value={nome} maxLength={30} onChange={(e) => mudarNome(e.target.value)} placeholder="Ex.: E.E. Antônio Caio" />
+          Nome na etiqueta
+          <select value={nome} onChange={(e) => mudarNome(e.target.value)}>
+            {NOMES.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="campo">
           Categoria
@@ -78,7 +90,7 @@ export function Etiquetas({ catalogo }: { catalogo: Catalogo }) {
             <div key={i} className="etiqueta">
               {qr && <img src={qr} alt="" className="etiqueta-qr" />}
               <div className="etiqueta-texto">
-                {nome.trim() && <span className="etiqueta-nome">{nome.trim()}</span>}
+                <span className="etiqueta-nome">{nome}</span>
                 <span className="etiqueta-cat">{categoria.nome}</span>
                 <span className="etiqueta-valor">{reaisCurto(valor)}</span>
               </div>
