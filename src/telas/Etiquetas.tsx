@@ -8,7 +8,7 @@ import { reaisCurto } from '../lib/formato'
 const POR_FOLHA = 65
 
 // Nomes que podem sair impressos na etiqueta.
-const NOMES = ['Antônio Caio', 'MMP']
+const NOMES = ['Antonio Caio', 'MMP']
 
 export function Etiquetas({ catalogo }: { catalogo: Catalogo }) {
   const ativas = catalogo.categorias.filter((c) => c.ativa)
